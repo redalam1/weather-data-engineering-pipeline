@@ -3,18 +3,18 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+*.egg-info/
 
-# Environnement
+# Environnement et secrets
 .env
+.env.*
 *.log
+credentials/
+service-account*.json
 
 # Données brutes et générées
 data/raw/
 data/processed/
-
-# Credentials GCP
-*.json
-!dbt/profiles.yml  # à adapter plus tard
 
 # IDE
 .vscode/
@@ -22,3 +22,9 @@ data/processed/
 
 # OS
 .DS_Store
+Thumbs.db
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
