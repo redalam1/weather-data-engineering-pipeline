@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environnement
+.env
+*.log
+
+# Données brutes et générées
+data/raw/
+data/processed/
+
+# Credentials GCP
+*.json
+!dbt/profiles.yml  # à adapter plus tard
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
