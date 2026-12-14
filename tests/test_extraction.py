@@ -21,3 +21,14 @@ def test_fetch_weather_timeout(mock_get):
     from src.extraction import fetch_weather
     result = fetch_weather({"name": "Paris", "latitude": 48.85, "longitude": 2.35})
     assert result is None
+
+@patch("src.extraction.create_session")
+def test_fetch_historical_weather_timeout(mock_create_session):
+    mock_session = Mock()
+    mock_session.get.side_effect = requests.exceptions.Timeout()
+    mock_create_session.return_value = mock_session
+
+    from src.extraction import fetch_historical_weather
+    city = {"name": "Paris", "latitude": 48.8566, "longitude": 2.3522}
+    result = fetch_historical_weather(city, "2024-01-01", "2024-01-02")
+    assert result is None
