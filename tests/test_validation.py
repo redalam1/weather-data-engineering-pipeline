@@ -1,15 +1,44 @@
-from src.validation import is_valid_temperature
+"""Tests de la validation des réponses."""
 
-assert is_valid_temperature(8.5) is True
-assert is_valid_temperature(-40) is False
-assert is_valid_temperature(None) is False
+from src.validation import validate_weather_response
 
-def validate_weather_response(data: dict) -> bool:
-    if "hourly" not in data:
-        return False
-    hourly = data["hourly"]
-    if "time" not in hourly or "temperature_2m" not in hourly:
-        return False
-    if len(hourly["time"]) != len(hourly["temperature_2m"]):
-        return False
-    return len(hourly["time"]) > 0
+
+def _valid_response(n_hours: int = 3) -> dict:
+    return {
+        "hourly": {
+            "time": [f"2024-01-01T{i:02d}:00" for i in range(n_hours)],
+            "temperature_2m": [8.5] * n_hours,
+            "precipitation": [0.0] * n_hours,
+            "relative_humidity_2m": [70] * n_hours,
+            "wind_speed_10m": [10.0] * n_hours,
+        }
+    }
+
+
+def test_valid_response_returns_true():
+    assert validate_weather_response(_valid_response(), "Paris") is True
+
+
+def test_none_response_returns_false():
+    assert validate_weather_response(None, "Paris") is False
+
+
+def test_missing_hourly_key_returns_false():
+    assert validate_weather_response({}, "Paris") is False
+
+
+def test_missing_variable_returns_false():
+    data = _valid_response()
+    del data["hourly"]["temperature_2m"]
+    assert validate_weather_response(data, "Paris") is False
+
+
+def test_inconsistent_lengths_returns_false():
+    data = _valid_response()
+    data["hourly"]["temperature_2m"].append(9.0)
+    assert validate_weather_response(data, "Paris") is False
+
+
+def test_empty_time_returns_false():
+    data = _valid_response(n_hours=0)
+    assert validate_weather_response(data, "Paris") is False
